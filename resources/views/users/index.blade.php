@@ -64,6 +64,32 @@
         </form>
     </div>
 
+<!-- Search Users -->
+<div class="bg-white p-4 rounded-xl shadow mb-6">
+    <form action="{{ route('users.index') }}" method="GET"
+          class="flex flex-col md:flex-row gap-3">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search by first name or last name..."
+            value="{{ $search ?? '' }}"
+            class="border p-3 rounded-lg flex-1"
+        >
+
+        <button type="submit"
+                class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+            Search
+        </button>
+
+        <a href="{{ route('users.index') }}"
+           class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg text-center">
+            Clear
+        </a>
+
+    </form>
+</div>
+
     <div class="bg-white rounded-xl shadow overflow-x-auto">
         <table class="w-full text-left">
             <thead class="bg-gray-50">
