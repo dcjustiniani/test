@@ -4,7 +4,7 @@ namespace App\Repositories\Interfaces;
 
 interface UserRepositoryInterface
 {
-    public function getAllActiveUsers();
+    public function getAllActiveUsers($search = null, $status = null);
 
     public function getArchivedUsers();
 
