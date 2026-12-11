@@ -7,12 +7,17 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
-    // Display all users
-    public function index()
+    // Display all users with search functionality
+    public function index(Request $request)
     {
-        $users = User::latest()->get();
+        $search = $request->input('search');
 
-        return view('users.index', compact('users'));
+        $users = User::when($search, function ($query, $search) {
+            $query->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('last_name', 'LIKE', "%{$search}%");
+        })->latest()->get();
+
+        return view('users.index', compact('users', 'search'));
     }
 
     // Store a new user
