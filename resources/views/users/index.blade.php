@@ -1,28 +1,193 @@
+@extends('layouts.app')
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Directory</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 min-h-screen">
+@section('content')
+@php
+    $totalCount = $users->count();
+    $activeCount = $users->where('status', 'Active')->count();
+    $inactiveCount = $users->where('status', 'Inactive')->count();
+    $recentUser = session('recently_added_user');
+@endphp
 
-<div class="max-w-6xl mx-auto p-8">
+<style>
+    .recent-added-box {
+        background: linear-gradient(90deg, var(--gold-soft) 0%, #FFFFFF 75%);
+        border: 1px solid var(--gold);
+        border-left: 4px solid var(--maroon);
+        border-radius: 12px;
+        padding: 0.75rem 1.05rem;
+        margin-bottom: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+        transition: opacity 0.4s ease, max-height 0.4s ease, margin 0.4s ease, padding 0.4s ease;
+    }
 
-    <div class="flex justify-between items-center mb-6">
+    .recent-added-box.is-hiding {
+        opacity: 0;
+        max-height: 0;
+        margin-bottom: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        overflow: hidden;
+        border-width: 0;
+    }
+
+    .recent-tag {
+        background-color: var(--gold);
+        color: var(--maroon-dark);
+        font-size: 0.72rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0.22rem 0.6rem;
+        border-radius: 999px;
+    }
+
+    .recent-name {
+        font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+        font-size: 1rem;
+        font-weight: bold;
+        color: var(--maroon-dark);
+    }
+
+    .action-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        padding-bottom: 0.95rem;
+        margin-bottom: 0.85rem;
+        border-bottom: 1px solid #F3F4F6;
+    }
+
+    .action-left {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        flex-wrap: wrap;
+    }
+
+    .mini-pills {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        font-size: 0.8rem;
+    }
+
+    .mini-pill-active {
+        background-color: var(--forest-soft);
+        color: var(--forest);
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        font-weight: bold;
+    }
+
+    .mini-pill-inactive {
+        background-color: var(--danger-soft);
+        color: var(--danger-text);
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        font-weight: bold;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        background-color: #FAFAFA;
+        color: var(--text-muted);
+        font-size: 0.76rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        text-align: left;
+        padding: 0.72rem 0.85rem;
+        border-top: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+        padding: 0.78rem 0.85rem;
+        border-bottom: 1px solid #F3F4F6;
+        font-size: 0.9rem;
+        vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+        background-color: #FCFCFD;
+    }
+
+    tbody tr:hover {
+        background-color: var(--gold-soft);
+    }
+
+    .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    .avatar-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        background-color: var(--maroon);
+        color: var(--gold);
+        display: grid;
+        place-items: center;
+        font-weight: bold;
+        font-size: 0.78rem;
+        flex-shrink: 0;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.22rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: bold;
+    }
+
+    .status-active {
+        background-color: var(--forest-soft);
+        color: var(--forest);
+    }
+
+    .status-inactive {
+        background-color: var(--danger-soft);
+        color: var(--danger-text);
+    }
+
+    .actions-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+</style>
+
+<div class="panel-card">
+    <div class="panel-banner">
         <div>
-            <h1 class="text-3xl font-bold">User Directory</h1>
-            <p class="text-gray-500">Manage registered users</p>
+            <h2 class="panel-banner-title">User Directory Management</h2>
         </div>
-
-        <a href="{{ route('users.archived') }}"
-           class="bg-gray-700 text-white px-4 py-2 rounded-lg">
-            Archived Users
-        </a>
+        <div class="banner-counter">
+            <span>Total Users</span>
+            <strong>{{ $totalCount }}</strong>
+        </div>
     </div>
 
+<<<<<<< Updated upstream
     @if(session('success'))
         <div class="bg-green-100 text-green-700 p-3 rounded mb-4">
             {{ session('success') }}
@@ -217,25 +382,130 @@
                 <button class="bg-blue-600 text-white px-4 py-2 rounded">
                     Save Changes
                 </button>
+=======
+    <div class="panel-body">
+        @if($recentUser)
+            <div id="recentAddedToast" class="recent-added-box">
+                <span class="recent-tag">Recently Added</span>
+                <span class="recent-name">{{ $recentUser->name }} {{ $recentUser->last_name }}</span>
+>>>>>>> Stashed changes
             </div>
-        </form>
+        @endif
+
+        <div class="action-strip">
+            <div class="action-left">
+                <a href="{{ route('users.create') }}" class="btn btn-forest">+ Add New User</a>
+                <select id="statusFilter" aria-label="Filter by status">
+                    <option value="ALL">Status: All</option>
+                    <option value="Active">Status: Active</option>
+                    <option value="Inactive">Status: Inactive</option>
+                </select>
+            </div>
+
+            <div class="mini-pills">
+                <span class="mini-pill-active">Active: {{ $activeCount }}</span>
+                <span class="mini-pill-inactive">Inactive: {{ $inactiveCount }}</span>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($users as $index => $user)
+                        <tr
+                            data-search="{{ strtolower($user->name . ' ' . $user->last_name . ' ' . $user->email) }}"
+                            data-status="{{ $user->status }}"
+                        >
+                            <td style="color: var(--text-muted); font-weight: bold;">{{ $index + 1 }}</td>
+                            <td>
+                                <div class="user-cell">
+                                    <div class="avatar-circle">
+                                        {{ strtoupper(substr($user->name, 0, 1) . substr($user->last_name, 0, 1)) }}
+                                    </div>
+                                    <span style="font-weight: bold;">{{ $user->name }}</span>
+                                </div>
+                            </td>
+                            <td>{{ $user->last_name }}</td>
+                            <td style="color: var(--text-muted);">{{ $user->email }}</td>
+                            <td>
+                                <span class="status-badge {{ $user->status === 'Active' ? 'status-active' : 'status-inactive' }}">
+                                    &bull; {{ $user->status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions-cell">
+                                    <a href="{{ route('users.edit', $user->id) }}" class="btn btn-soft-edit">Edit</a>
+
+                                    <form action="{{ route('users.archive', $user->id) }}" method="POST" onsubmit="return confirm('Archive this user?');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="btn btn-soft-archive">Archive</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                No users found. Click <strong>+ Add New User</strong> to add one.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
 <script>
-    function editUser(id, name, lastName, status) {
-        document.getElementById('editForm').action = `/users/${id}`;
-        document.getElementById('editName').value = name;
-        document.getElementById('editLastName').value = lastName;
-        document.getElementById('editStatus').value = status;
+    (function () {
+        const recentToast = document.getElementById('recentAddedToast');
+        if (recentToast) {
+            setTimeout(() => {
+                recentToast.classList.add('is-hiding');
+                setTimeout(() => recentToast.remove(), 450);
+            }, 4000);
+        }
 
-        document.getElementById('editModal').classList.remove('hidden');
-    }
+        const topSearch = document.getElementById('globalQuickSearch');
+        const topSearchBtn = document.getElementById('topSearchBtn');
+        const statusFilter = document.getElementById('statusFilter');
+        const rows = document.querySelectorAll('#usersTable tbody tr[data-status]');
 
-    function closeModal() {
-        document.getElementById('editModal').classList.add('hidden');
-    }
+        function filterRows() {
+            const query = topSearch ? topSearch.value.trim().toLowerCase() : '';
+            const status = statusFilter ? statusFilter.value : 'ALL';
+
+            rows.forEach((row) => {
+                const haystack = row.getAttribute('data-search') || '';
+                const rowStatus = row.getAttribute('data-status') || '';
+
+                const matchesSearch = haystack.includes(query);
+                const matchesStatus = status === 'ALL' || rowStatus === status;
+
+                row.style.display = (matchesSearch && matchesStatus) ? '' : 'none';
+            });
+        }
+
+        if (topSearch) {
+            topSearch.addEventListener('input', filterRows);
+        }
+        if (topSearchBtn) {
+            topSearchBtn.addEventListener('click', filterRows);
+        }
+        if (statusFilter) {
+            statusFilter.addEventListener('change', filterRows);
+        }
+    })();
 </script>
-
-</body>
-</html>
+@endsection
