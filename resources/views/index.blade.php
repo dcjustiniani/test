@@ -243,8 +243,8 @@
 
         <!-- PAGINATION -->
         <div class="p-4">
-            {{ $users->links() }}
-        </div>
+    {{ $users->links() }}
+</div>
 
     </div>
 
