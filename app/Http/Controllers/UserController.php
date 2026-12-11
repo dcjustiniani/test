@@ -8,7 +8,9 @@ use Illuminate\Http\Request;
 class UserController extends Controller
 {
     // Display all users
-   public function index(Request $request)
+   
+// Display all users with search, status filter, and pagination
+public function index(Request $request)
 {
     $search = $request->input('search');
     $status = $request->input('status');
@@ -23,10 +25,12 @@ class UserController extends Controller
         $query->where('status', $status);
     })
     ->latest()
-    ->get();
+    ->paginate(5)
+    ->withQueryString();
 
     return view('users.index', compact('users', 'search', 'status'));
 }
+
 
     // Store a new user
     public function store(Request $request)

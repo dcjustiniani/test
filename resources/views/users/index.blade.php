@@ -167,7 +167,22 @@
                     </tr>
                 @endforelse
             </tbody>
-        </table>
+                </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+
+        <p class="text-sm text-gray-600">
+            Showing {{ $users->firstItem() ?? 0 }}
+            to {{ $users->lastItem() ?? 0 }}
+            of {{ $users->total() }} users
+        </p>
+
+        <div>
+            {{ $users->links() }}
+        </div>
+
     </div>
 
 </div>
