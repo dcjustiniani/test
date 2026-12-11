@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,7 +37,6 @@
         </div>
     @endif
 
-    <!-- Add New User -->
     <div class="bg-white p-6 rounded-xl shadow mb-8">
         <h2 class="text-xl font-semibold mb-4">Add New User</h2>
 
@@ -64,40 +64,57 @@
         </form>
     </div>
 
-    <!-- Search Bar -->
-    <div class="bg-white p-5 rounded-xl shadow mb-4">
-        <form action="{{ route('users.index') }}" method="GET"
-              class="flex flex-col md:flex-row gap-3">
+<!-- Search Users -->
 
-            <div class="relative flex-1">
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ $search ?? '' }}"
-                    placeholder="Search by first name or last name..."
-                    class="w-full border border-gray-300 rounded-lg p-3 pl-10
-                           focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
 
-                <span class="absolute left-3 top-3.5 text-gray-400">
-                    🔍
-                </span>
-            </div>
+<!-- Search and Filter Users -->
+<div class="bg-white p-4 rounded-xl shadow mb-6">
+    <form action="{{ route('users.index') }}" method="GET"
+          class="flex flex-col md:flex-row gap-3">
 
-            <button type="submit"
-                    class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
-                Search
-            </button>
+        <!-- Search by Name -->
+        <input
+            type="text"
+            name="search"
+            placeholder="Search by first name or last name..."
+            value="{{ $search ?? '' }}"
+            class="border p-3 rounded-lg flex-1"
+        >
 
-            <a href="{{ route('users.index') }}"
-               class="bg-gray-500 text-white px-6 py-3 rounded-lg text-center hover:bg-gray-600">
-                Reset
-            </a>
+        <!-- Filter by Status -->
+        <select
+            name="status"
+            class="border p-3 rounded-lg"
+        >
+            <option value="">All Status</option>
 
-        </form>
-    </div>
+            <option value="Active"
+                {{ ($status ?? '') == 'Active' ? 'selected' : '' }}>
+                Active
+            </option>
 
-    <!-- Users Table -->
+            <option value="Inactive"
+                {{ ($status ?? '') == 'Inactive' ? 'selected' : '' }}>
+                Inactive
+            </option>
+        </select>
+
+        <!-- Search Button -->
+        <button type="submit"
+                class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+            Search
+        </button>
+
+        <!-- Clear Button -->
+        <a href="{{ route('users.index') }}"
+           class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg text-center hover:bg-gray-300">
+            Clear
+        </a>
+
+    </form>
+</div>
+
+
     <div class="bg-white rounded-xl shadow overflow-x-auto">
         <table class="w-full text-left">
             <thead class="bg-gray-50">
