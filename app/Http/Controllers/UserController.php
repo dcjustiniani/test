@@ -28,7 +28,7 @@ public function index(Request $request)
     ->paginate(5)
     ->withQueryString();
 
-    return view('users.index', compact('users', 'search', 'status'));
+    return view('index', compact('users', 'search', 'status'));
 }
 
 
