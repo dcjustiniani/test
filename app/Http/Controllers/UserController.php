@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
+<<<<<<< Updated upstream
     // Display all users
    
 // Display all users with search, status filter, and pagination
@@ -30,63 +33,133 @@ public function index(Request $request)
 
     return view('index', compact('users', 'search', 'status'));
 }
+=======
+    protected UserRepositoryInterface $userRepository;
 
-
-    // Store a new user
-    public function store(Request $request)
+    public function __construct(UserRepositoryInterface $userRepository)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'status' => 'required|in:Active,Inactive',
-        ]);
-
-        User::create($validated);
-
-        return redirect()->route('users.index')
-            ->with('success', 'User created successfully!');
+        $this->userRepository =$userRepository;
     }
 
-    // Update an existing user
-    public function update(Request $request, User $user)
+    public function index()
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'status' => 'required|in:Active,Inactive',
+        $users =$this->userRepository->getAllActiveUsers();
+>>>>>>> Stashed changes
+
+
+    public function create()
+    {
+        return view('users.create');
+    }
+
+    public function store(Request $request)
+    {
+        $validated =$request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'status' => ['required', Rule::in(['Active', 'Inactive'])],
+            'confirm_duplicate' => ['nullable', 'boolean'],
         ]);
 
-        $user->update($validated);
+        $duplicate = User::withTrashed()
+            ->where(function ($query) use ($validated) {
+                $query->whereRaw('LOWER(email) = ?', [strtolower($validated['email'])])
+                    ->orWhere(function ($sub) use ($validated) {
+                        $sub->whereRaw('LOWER(name) = ?', [strtolower($validated['name'])])
+                            ->whereRaw('LOWER(last_name) = ?', [strtolower($validated['last_name'])]);
+                    });
+            })
+            ->first();
 
-        return redirect()->route('users.index')
+        if ($duplicate && !$request->boolean('confirm_duplicate')) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('duplicate_warning', 'Are you sure you want to save this? A user with a matching email or name already exists.')
+                ->with('require_duplicate_confirm', true);
+        }
+
+        $created = $this->userRepository->createUser($validated);
+
+        $recentUser =$created instanceof User
+            ? $created
+            : (object) [
+                'name' => $validated['name'],
+                'last_name' => $validated['last_name'],
+            ];
+
+        return redirect()
+            ->route('users.index')
+            ->with('success', 'User added to directory successfully!')
+            ->with('recently_added_user', $recentUser);
+    }
+
+    public function edit($id)
+    {
+        $user = $this->userRepository->findUserById($id);
+
+        return view('users.edit', compact('user'));
+    }
+
+    public function update(Request $request,$id)
+    {
+        $validated =$request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'status' => ['required', Rule::in(['Active', 'Inactive'])],
+            'confirm_duplicate' => ['nullable', 'boolean'],
+        ]);
+
+        $duplicate = User::withTrashed()
+            ->where('id', '!=', $id)
+            ->where(function ($query) use ($validated) {
+                $query->whereRaw('LOWER(email) = ?', [strtolower($validated['email'])])
+                    ->orWhere(function ($sub) use ($validated) {
+                        $sub->whereRaw('LOWER(name) = ?', [strtolower($validated['name'])])
+                            ->whereRaw('LOWER(last_name) = ?', [strtolower($validated['last_name'])]);
+                    });
+            })
+            ->first();
+
+        if ($duplicate && !$request->boolean('confirm_duplicate')) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('duplicate_warning', 'Are you sure you want to save this? Another user already has this email or name.')
+                ->with('require_duplicate_confirm', true);
+        }
+
+        $this->userRepository->updateUser($id,$validated);
+
+        return redirect()
+            ->route('users.index')
             ->with('success', 'User updated successfully!');
     }
 
-    // Soft delete / archive user
-    public function archive(User $user)
+    public function archive($id)
     {
-        $user->delete();
+        $this->userRepository->softDeleteUser($id);
 
-        return redirect()->route('users.index')
-            ->with('success', 'User archived successfully!');
+        return redirect()
+            ->route('users.index')
+            ->with('success', 'User has been moved to the archive.');
     }
 
-    // Restore archived user
+    public function archiveList()
+    {
+        $users =$this->userRepository->getArchivedUsers();
+
+        return view('users.archive', compact('users'));
+    }
+
     public function restore($id)
     {
-        $user = User::withTrashed()->findOrFail($id);
+        $this->userRepository->restoreUser($id);
 
-        $user->restore();
-
-        return redirect()->route('users.index')
-            ->with('success', 'User restored successfully!');
-    }
-
-    // Display archived users
-    public function archived()
-    {
-        $users = User::onlyTrashed()->latest()->get();
-
-        return view('users.archived', compact('users'));
+        return redirect()
+            ->route('users.archive.index')
+            ->with('success', 'User restored to directory successfully!');
     }
 }
