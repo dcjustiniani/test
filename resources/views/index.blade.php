@@ -8,7 +8,7 @@
 </head>
 
 <body class="min-h-screen bg-[#fffaf2]"
-      style="font-family: 'Optima', 'Palatino Linotype', 'Book Antiqua', Palatino, serif;">
+      style="font-family: 'Palatino Linotype', 'Optima', 'Book Antiqua', Palatino, serif;">
 
 <div class="max-w-5xl mx-auto px-5 py-8">
 
@@ -105,7 +105,7 @@
             <div class="relative flex-1">
 
                 <span class="absolute left-3 top-3.5 text-gray-500">
-                    
+                    🔍
                 </span>
 
                 <input
@@ -194,12 +194,13 @@
                                 <div class="flex items-center gap-2">
 
                                     <!-- EDIT -->
-                                    <button
-                                        type="button"
-                                        onclick="editUser({{ $user->id }}, @js($user->name), @js($user->last_name), @js($user->status))"
-                                        class="bg-[#e3b63e] hover:bg-[#c99c25] text-gray-900 px-3 py-2 rounded-md transition">
-                                        Edit
-                                    </button>
+    
+<button
+    type="button"
+    onclick="editUser({{ $user->id }}, @js($user->name), @js($user->last_name), @js($user->status))"
+    class="bg-[#14532d] hover:bg-[#0d3b20] text-white px-3 py-2 rounded-md transition">
+    Edit
+</button>
 
                                     <!-- ARCHIVE -->
                                     <form
