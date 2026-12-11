@@ -105,7 +105,7 @@
             <div class="relative flex-1">
 
                 <span class="absolute left-3 top-3.5 text-gray-500">
-                    🔍
+                    
                 </span>
 
                 <input
