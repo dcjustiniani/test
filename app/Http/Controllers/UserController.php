@@ -9,43 +9,19 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-<<<<<<< Updated upstream
-    // Display all users
-   
-// Display all users with search, status filter, and pagination
-public function index(Request $request)
-{
-    $search = $request->input('search');
-    $status = $request->input('status');
-
-    $users = User::when($search, function ($query) use ($search) {
-        $query->where(function ($q) use ($search) {
-            $q->where('name', 'ILIKE', "%{$search}%")
-              ->orWhere('last_name', 'ILIKE', "%{$search}%");
-        });
-    })
-    ->when($status, function ($query) use ($status) {
-        $query->where('status', $status);
-    })
-    ->latest()
-    ->paginate(5)
-    ->withQueryString();
-
-    return view('index', compact('users', 'search', 'status'));
-}
-=======
     protected UserRepositoryInterface $userRepository;
 
     public function __construct(UserRepositoryInterface $userRepository)
     {
-        $this->userRepository =$userRepository;
+        $this->userRepository = $userRepository;
     }
 
     public function index()
     {
-        $users =$this->userRepository->getAllActiveUsers();
->>>>>>> Stashed changes
+        $users = $this->userRepository->getAllActiveUsers();
 
+        return view('users.index', compact('users'));
+    }
 
     public function create()
     {
@@ -54,7 +30,7 @@ public function index(Request $request)
 
     public function store(Request $request)
     {
-        $validated =$request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
@@ -82,7 +58,7 @@ public function index(Request $request)
 
         $created = $this->userRepository->createUser($validated);
 
-        $recentUser =$created instanceof User
+        $recentUser = $created instanceof User
             ? $created
             : (object) [
                 'name' => $validated['name'],
@@ -102,9 +78,9 @@ public function index(Request $request)
         return view('users.edit', compact('user'));
     }
 
-    public function update(Request $request,$id)
+    public function update(Request $request, $id)
     {
-        $validated =$request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
@@ -131,7 +107,7 @@ public function index(Request $request)
                 ->with('require_duplicate_confirm', true);
         }
 
-        $this->userRepository->updateUser($id,$validated);
+        $this->userRepository->updateUser($id, $validated);
 
         return redirect()
             ->route('users.index')
@@ -149,7 +125,7 @@ public function index(Request $request)
 
     public function archiveList()
     {
-        $users =$this->userRepository->getArchivedUsers();
+        $users = $this->userRepository->getArchivedUsers();
 
         return view('users.archive', compact('users'));
     }
