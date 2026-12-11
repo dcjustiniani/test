@@ -11,15 +11,21 @@ class UserController extends Controller
    public function index(Request $request)
 {
     $search = $request->input('search');
+    $status = $request->input('status');
 
     $users = User::when($search, function ($query) use ($search) {
-        $query->where('name', 'ILIKE', "%{$search}%")
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'ILIKE', "%{$search}%")
               ->orWhere('last_name', 'ILIKE', "%{$search}%");
+        });
+    })
+    ->when($status, function ($query) use ($status) {
+        $query->where('status', $status);
     })
     ->latest()
     ->get();
 
-    return view('users.index', compact('users', 'search'));
+    return view('users.index', compact('users', 'search', 'status'));
 }
 
     // Store a new user
