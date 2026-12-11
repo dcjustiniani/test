@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,7 +8,7 @@
 </head>
 
 <body class="min-h-screen bg-[#fffaf2]"
-      style="font-family: 'Palatino Linotype', 'Optima', 'Book Antiqua', Palatino, serif;">
+      style="font-family: 'Optima', 'Palatino Linotype', 'Book Antiqua', Palatino, serif;">
 
 <div class="max-w-5xl mx-auto px-5 py-8">
 
