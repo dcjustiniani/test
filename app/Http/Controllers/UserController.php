@@ -8,25 +8,29 @@ use Illuminate\Http\Request;
 class UserController extends Controller
 {
     // Display all users
-   public function index(Request $request)
-{
-    $search = $request->input('search');
-    $status = $request->input('status');
+   
+// Display all users with search, status filter, and pagination
+// Display all users with search and status filter
+    public function index(Request $request)
+    {
+        $search = $request->input('search');
+        $status = $request->input('status');
 
-    $users = User::when($search, function ($query) use ($search) {
-        $query->where(function ($q) use ($search) {
-            $q->where('name', 'ILIKE', "%{$search}%")
-              ->orWhere('last_name', 'ILIKE', "%{$search}%");
-        });
-    })
-    ->when($status, function ($query) use ($status) {
-        $query->where('status', $status);
-    })
-    ->latest()
-    ->get();
+        $users = User::when($search, function ($query) use ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'ILIKE', "%{$search}%")
+                  ->orWhere('last_name', 'ILIKE', "%{$search}%");
+            });
+        })
+        ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+        })
+        ->latest()
+        ->get();
 
-    return view('users.index', compact('users', 'search', 'status'));
-}
+        return view('users.index', compact('users', 'search', 'status'));
+    }
+
 
     // Store a new user
     public function store(Request $request)

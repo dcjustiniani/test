@@ -80,7 +80,7 @@
                 <tbody class="divide-y divide-[#f1ece2] text-sm">
                     @forelse($users as $user)
                         <tr class="hover:bg-[#fdfbf7] transition">
-                            <td class="py-4 px-5 text-[#4a433e]">{{ $user->id }}</td>
+                            <td class="py-4 px-5 text-[#4a433e]">{{ $loop->remaining + 1 }}</td>
                             <td class="py-4 px-5 text-[#2b2623] font-medium">{{ $user->name }}</td>
                             <td class="py-4 px-5 text-[#2b2623]">{{ $user->last_name }}</td>
                             <td class="py-4 px-5">
