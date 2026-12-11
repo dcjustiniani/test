@@ -9,7 +9,7 @@
 </head>
 
 <body class="min-h-screen bg-[#fffaf2]"
-      style="font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;">
+      style="font-family: 'Optima', 'Palatino Linotype', 'Book Antiqua', Palatino, serif;">
 
 <div class="max-w-5xl mx-auto px-5 py-8">
 
