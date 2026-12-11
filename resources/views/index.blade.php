@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,7 +24,7 @@
             </p>
         </div>
 
-        <a href="{{ route('users.archived') }}"
+        <a href="{{ route('users.archive.index') }}"
            class="bg-[#861b1b] hover:bg-[#681313] text-white px-4 py-2 rounded-lg shadow transition">
             Archived Users
         </a>
@@ -60,18 +61,18 @@
 
             <input
                 type="text"
-                name="name"
-                placeholder="First Name"
-                value="{{ old('name') }}"
+                name="username"
+                placeholder="Username"
+                value="{{ old('username') }}"
                 class="w-full border border-[#997777] rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-[#861b1b]"
                 required
             >
 
             <input
-                type="text"
-                name="last_name"
-                placeholder="Last Name"
-                value="{{ old('last_name') }}"
+                type="email"
+                name="email"
+                placeholder="Email Address"
+                value="{{ old('email') }}"
                 class="w-full border border-[#997777] rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-[#861b1b]"
                 required
             >
@@ -81,8 +82,13 @@
                 class="w-full border border-[#997777] rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-[#861b1b]"
                 required>
 
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
+                <option value="Active" {{ old('status', 'Active') == 'Active' ? 'selected' : '' }}>
+                    Active
+                </option>
+
+                <option value="Inactive" {{ old('status') == 'Inactive' ? 'selected' : '' }}>
+                    Inactive
+                </option>
 
             </select>
 
@@ -112,7 +118,7 @@
                     type="text"
                     name="search"
                     value="{{ $search ?? '' }}"
-                    placeholder="Search by first name or last name..."
+                    placeholder="Search by username or email..."
                     class="w-full border border-[#997777] rounded-lg py-3 pl-10 pr-3 focus:outline-none focus:ring-2 focus:ring-[#861b1b]"
                 >
 
@@ -145,13 +151,9 @@
                     <tr class="border-b-2 border-[#14532d]">
 
                         <th class="px-4 py-4 font-bold">ID</th>
-
-                        <th class="px-4 py-4 font-bold">Name</th>
-
-                        <th class="px-4 py-4 font-bold">Last Name</th>
-
+                        <th class="px-4 py-4 font-bold">Username</th>
+                        <th class="px-4 py-4 font-bold">Email</th>
                         <th class="px-4 py-4 font-bold">Status</th>
-
                         <th class="px-4 py-4 font-bold">Actions</th>
 
                     </tr>
@@ -169,11 +171,11 @@
                             </td>
 
                             <td class="px-4 py-4">
-                                {{ $user->name }}
+                                {{ $user->username }}
                             </td>
 
                             <td class="px-4 py-4">
-                                {{ $user->last_name }}
+                                {{ $user->email }}
                             </td>
 
                             <td class="px-4 py-4">
@@ -194,29 +196,30 @@
                                 <div class="flex items-center gap-2">
 
                                     <!-- EDIT -->
-    
-<button
-    type="button"
-    onclick="editUser({{ $user->id }}, @js($user->name), @js($user->last_name), @js($user->status))"
-    class="bg-[#14532d] hover:bg-[#0d3b20] text-white px-3 py-2 rounded-md transition">
-    Edit
+                                    <button
+                                        type="button"
+                                        onclick="editUser({{ $user->id }}, @js($user->username), @js($user->email), @js($user->status))"
+                                        class="bg-[#14532d] hover:bg-[#0d3b20] text-white px-3 py-2 rounded-md transition">
+                                        Edit
+                                    </button>
+
+                                    
+<!-- ARCHIVE -->
+<form
+    action="{{ route('users.archive', $user->id) }}"
+    method="POST"
+    onsubmit="return confirm('Are you sure you want to archive this user?')">
+
+    @csrf
+    @method('PATCH')
+
+    <button
+    type="submit"
+    class="bg-[#861b1b] hover:bg-[#681313] text-white px-3 py-2 rounded-md transition cursor-pointer">
+    Archive
 </button>
 
-                                    <!-- ARCHIVE -->
-                                    <form
-                                        action="{{ route('users.archive', $user->id) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Are you sure you want to archive this user?')">
-
-                                        @csrf
-
-                                        <button
-                                            type="submit"
-                                            class="bg-[#861b1b] hover:bg-[#681313] text-white px-3 py-2 rounded-md transition">
-                                            Archive
-                                        </button>
-
-                                    </form>
+</form>
 
                                 </div>
 
@@ -237,14 +240,14 @@
 
                 </tbody>
 
-                        </table>
+            </table>
 
         </div>
 
         <!-- PAGINATION -->
         <div class="p-4">
-    {{ $users->links() }}
-</div>
+            {{ $users->links() }}
+        </div>
 
     </div>
 
@@ -267,18 +270,18 @@
 
             <input
                 type="text"
-                name="name"
-                id="editName"
-                placeholder="First Name"
+                name="username"
+                id="editUsername"
+                placeholder="Username"
                 class="border border-[#997777] p-3 rounded-lg w-full"
                 required
             >
 
             <input
-                type="text"
-                name="last_name"
-                id="editLastName"
-                placeholder="Last Name"
+                type="email"
+                name="email"
+                id="editEmail"
+                placeholder="Email Address"
                 class="border border-[#997777] p-3 rounded-lg w-full"
                 required
             >
@@ -286,7 +289,8 @@
             <select
                 name="status"
                 id="editStatus"
-                class="border border-[#997777] p-3 rounded-lg w-full">
+                class="border border-[#997777] p-3 rounded-lg w-full"
+                required>
 
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
@@ -318,13 +322,13 @@
 <!-- JAVASCRIPT -->
 <script>
 
-    function editUser(id, name, lastName, status) {
+    function editUser(id, username, email, status) {
 
         document.getElementById('editForm').action = `/users/${id}`;
 
-        document.getElementById('editName').value = name;
+        document.getElementById('editUsername').value = username;
 
-        document.getElementById('editLastName').value = lastName;
+        document.getElementById('editEmail').value = email;
 
         document.getElementById('editStatus').value = status;
 

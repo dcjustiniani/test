@@ -12,6 +12,12 @@ return new class extends Migration
         DB::statement('ALTER TABLE users DROP CONSTRAINT IF EXISTS users_email_unique');
         DB::statement('DROP INDEX IF EXISTS users_email_unique');
 
+        if (!Schema::hasColumn('users', 'email')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->string('email')->nullable();
+            });
+        }
+
         Schema::table('users', function (Blueprint $table) {
             $table->index('email');
         });
@@ -21,7 +27,6 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->dropIndex(['email']);
-            $table->unique('email');
         });
     }
 };

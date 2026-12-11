@@ -4,13 +4,23 @@ namespace App\Repositories;
 
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
-use Illuminate\Support\Facades\Hash;
 
 class UserRepository implements UserRepositoryInterface
 {
-    public function getAllActiveUsers()
+    public function getAllActiveUsers($search = null, $status = null)
     {
-        return User::orderBy('id', 'asc')->get();
+        return User::when($search, function ($query) use ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('username', 'ILIKE', "%{$search}%")
+                  ->orWhere('email', 'ILIKE', "%{$search}%");
+            });
+        })
+        ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+        })
+        ->orderBy('id', 'asc')
+        ->paginate(5)
+        ->withQueryString();
     }
 
     public function getArchivedUsers()
@@ -24,29 +34,30 @@ class UserRepository implements UserRepositoryInterface
     }
 
     public function createUser(array $data)
-    {
-        return User::create([
-            'name' => $data['name'],
-            'last_name' => $data['last_name'],
-            'email' => $data['email'],
-            'status' => $data['status'],
-            'password' => Hash::make('password123'),
-        ]);
-    }
+{
+    return User::create([
+        'name' => $data['username'],
+        'last_name' => '',
+        'username' => $data['username'],
+        'email' => $data['email'],
+        'status' => $data['status'],
+    ]);
+}
 
     public function updateUser($id, array $data)
-    {
-        $user = $this->findUserById($id);
+{
+    $user = $this->findUserById($id);
 
-        $user->update([
-            'name' => $data['name'],
-            'last_name' => $data['last_name'],
-            'email' => $data['email'],
-            'status' => $data['status'],
-        ]);
+    $user->update([
+        'name' => $data['username'],
+        'last_name' => '',
+        'username' => $data['username'],
+        'email' => $data['email'],
+        'status' => $data['status'],
+    ]);
 
-        return $user;
-    }
+    return $user;
+}
 
     public function softDeleteUser($id)
     {

@@ -11,13 +11,16 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable, SoftDeletes;
 
-    protected $fillable = [
-        'name',
-        'last_name',
-        'email',
-        'status',
-        'password',
-    ];
+    
+protected $fillable = [
+    'name',
+    'last_name',
+    'username',
+    'email',
+    'status',
+    'password',
+];
+
 
     protected $hidden = [
         'password',
