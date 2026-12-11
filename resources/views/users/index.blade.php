@@ -65,10 +65,14 @@
     </div>
 
 <!-- Search Users -->
+
+
+<!-- Search and Filter Users -->
 <div class="bg-white p-4 rounded-xl shadow mb-6">
     <form action="{{ route('users.index') }}" method="GET"
           class="flex flex-col md:flex-row gap-3">
 
+        <!-- Search by Name -->
         <input
             type="text"
             name="search"
@@ -77,18 +81,39 @@
             class="border p-3 rounded-lg flex-1"
         >
 
+        <!-- Filter by Status -->
+        <select
+            name="status"
+            class="border p-3 rounded-lg"
+        >
+            <option value="">All Status</option>
+
+            <option value="Active"
+                {{ ($status ?? '') == 'Active' ? 'selected' : '' }}>
+                Active
+            </option>
+
+            <option value="Inactive"
+                {{ ($status ?? '') == 'Inactive' ? 'selected' : '' }}>
+                Inactive
+            </option>
+        </select>
+
+        <!-- Search Button -->
         <button type="submit"
                 class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
             Search
         </button>
 
+        <!-- Clear Button -->
         <a href="{{ route('users.index') }}"
-           class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg text-center">
+           class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg text-center hover:bg-gray-300">
             Clear
         </a>
 
     </form>
 </div>
+
 
     <div class="bg-white rounded-xl shadow overflow-x-auto">
         <table class="w-full text-left">
