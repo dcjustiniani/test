@@ -237,9 +237,15 @@
 
                 </tbody>
 
-            </table>
+                        </table>
 
         </div>
+
+        <!-- PAGINATION -->
+        <div class="p-4">
+            {{ $users->links() }}
+        </div>
+
     </div>
 
 </div>
