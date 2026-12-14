@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -39,15 +37,11 @@ return view('users.index', compact(
 ));
     }
 
-    public function createUser(array $data)
+    public function create()
 {
-    return User::create([
-        'username' => $data['username'],
-        'email' => $data['email'],
-        'status' => $data['status'],
-        'password' => Hash::make(Str::random(32)),
-    ]);
+    return view('users.create');
 }
+
 
     public function store(Request $request)
     {
