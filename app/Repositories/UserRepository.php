@@ -36,12 +36,10 @@ class UserRepository implements UserRepositoryInterface
     public function createUser(array $data)
 {
     return User::create([
-        'name' => $data['username'],
-        'last_name' => '',
-        'username' => $data['username'],
-        'email' => $data['email'],
-        'status' => $data['status'],
-    ]);
+    'username' => $data['username'],
+    'email' => $data['email'],
+    'status' => $data['status'],
+]);
 }
 
     public function updateUser($id, array $data)
@@ -49,12 +47,10 @@ class UserRepository implements UserRepositoryInterface
     $user = $this->findUserById($id);
 
     $user->update([
-        'name' => $data['username'],
-        'last_name' => '',
-        'username' => $data['username'],
-        'email' => $data['email'],
-        'status' => $data['status'],
-    ]);
+    'username' => $data['username'],
+    'email' => $data['email'],
+    'status' => $data['status'],
+]);
 
     return $user;
 }

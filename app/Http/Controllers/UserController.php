@@ -23,7 +23,18 @@ class UserController extends Controller
 
         $users = $this->userRepository->getAllActiveUsers($search, $status);
 
-        return view('index', compact('users', 'search', 'status'));
+$totalCount = User::count();
+$activeCount = User::where('status', 'Active')->count();
+$inactiveCount = User::where('status', 'Inactive')->count();
+
+return view('users.index', compact(
+    'users',
+    'search',
+    'status',
+    'totalCount',
+    'activeCount',
+    'inactiveCount'
+));
     }
 
     public function create()
@@ -115,7 +126,7 @@ class UserController extends Controller
     {
         $users = $this->userRepository->getArchivedUsers();
 
-        return view('users.archive', compact('users'));
+        return view('users.archived', compact('users'));
     }
 
     public function restore($id)

@@ -54,16 +54,13 @@
 
             <div class="form-grid">
                 <div class="form-group">
-                    <label for="name">First Name</label>
-                    <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required>
-                    @error('name') <div class="error-text">{{ $message }}</div> @enderror
-                </div>
-
-                <div class="form-group">
-                    <label for="last_name">Last Name</label>
-                    <input type="text" id="last_name" name="last_name" value="{{ old('last_name', $user->last_name) }}" required>
-                    @error('last_name') <div class="error-text">{{ $message }}</div> @enderror
-                </div>
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username"
+           value="{{ old('username', $user->username) }}" required>
+    @error('username')
+        <div class="error-text">{{ $message }}</div>
+    @enderror
+</div>
             </div>
 
             <div class="form-grid">
