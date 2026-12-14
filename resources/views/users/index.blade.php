@@ -130,6 +130,107 @@
         border: 1px solid var(--border-color);
         border-radius: 7px;
     }
+
+    /* Fix Laravel pagination arrows */
+nav[role="navigation"] svg {
+    width: 16px !important;
+    height: 16px !important;
+    max-width: 16px !important;
+    max-height: 16px !important;
+    display: inline-block !important;
+    vertical-align: middle;
+}
+
+/* Laravel pagination arrow fix */
+/* Fix Laravel pagination icons */
+.pagination-wrapper svg {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    max-width: 16px !important;
+    min-height: 16px !important;
+    max-height: 16px !important;
+    display: inline-block !important;
+}
+
+.pagination-wrapper nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.pagination-wrapper nav a,
+.pagination-wrapper nav span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.custom-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.pagination-info {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    background: white;
+    color: var(--maroon);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.page-btn:hover:not(.disabled) {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+}
+
+.page-btn.disabled {
+    color: #9CA3AF;
+    cursor: not-allowed;
+    background: #F9FAFB;
+}
+
+.page-current {
+    padding: 7px 12px;
+    background: var(--maroon);
+    color: white;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    .custom-pagination {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+
 </style>
 
 <div class="panel-card">
@@ -270,9 +371,9 @@
             </table>
         </div>
 
-        <div style="margin-top: 1rem;">
-            {{ $users->links() }}
-        </div>
+        <div class="pagination-wrapper" style="margin-top: 1rem;">
+    {{ $users->links('vendor.pagination.custom') }}
+</div>
 
     </div>
 </div>

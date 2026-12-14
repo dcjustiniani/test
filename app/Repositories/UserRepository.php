@@ -36,10 +36,11 @@ class UserRepository implements UserRepositoryInterface
     public function createUser(array $data)
 {
     return User::create([
-    'username' => $data['username'],
-    'email' => $data['email'],
-    'status' => $data['status'],
-]);
+        'username' => $data['username'],
+        'email' => $data['email'],
+        'status' => $data['status'],
+        'password' => bcrypt('password123'),
+    ]);
 }
 
     public function updateUser($id, array $data)
