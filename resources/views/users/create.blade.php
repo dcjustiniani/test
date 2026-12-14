@@ -53,16 +53,13 @@
 
             <div class="form-grid">
                 <div class="form-group">
-                    <label for="name">First Name</label>
-                    <input type="text" id="name" name="name" value="{{ old('name') }}" required>
-                    @error('name') <div class="error-text">{{ $message }}</div> @enderror
-                </div>
-
-                <div class="form-group">
-                    <label for="last_name">Last Name</label>
-                    <input type="text" id="last_name" name="last_name" value="{{ old('last_name') }}" required>
-                    @error('last_name') <div class="error-text">{{ $message }}</div> @enderror
-                </div>
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username"
+           value="{{ old('username') }}" required>
+    @error('username')
+        <div class="error-text">{{ $message }}</div>
+    @enderror
+</div>
             </div>
 
             <div class="form-grid">
@@ -97,7 +94,7 @@
         const confirmSaveBtn = document.getElementById('confirmSaveBtn');
         const declineAddBtn = document.getElementById('declineAddBtn');
         const duplicateBanner = document.getElementById('duplicateBanner');
-        const nameInput = document.getElementById('name');
+        const nameInput = document.getElementById('username');
 
         if (confirmSaveBtn && form && confirmInput) {
             confirmSaveBtn.addEventListener('click', function () {
