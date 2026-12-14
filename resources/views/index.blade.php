@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,11 +23,6 @@
                 Manage registered users
             </p>
         </div>
-
-        <a href="{{ route('users.archived') }}"
-           class="bg-[#861b1b] hover:bg-[#681313] text-white px-4 py-2 rounded-lg shadow transition">
-            Archived Users
-        </a>
     </div>
 
     <!-- SUCCESS MESSAGE -->
@@ -194,13 +190,12 @@
                                 <div class="flex items-center gap-2">
 
                                     <!-- EDIT -->
-    
-<button
-    type="button"
-    onclick="editUser({{ $user->id }}, @js($user->name), @js($user->last_name), @js($user->status))"
-    class="bg-[#14532d] hover:bg-[#0d3b20] text-white px-3 py-2 rounded-md transition">
-    Edit
-</button>
+                                    <button
+                                        type="button"
+                                        onclick="editUser({{ $user->id }}, @js($user->name), @js($user->last_name), @js($user->status))"
+                                        class="bg-[#14532d] hover:bg-[#0d3b20] text-white px-3 py-2 rounded-md transition">
+                                        Edit
+                                    </button>
 
                                     <!-- ARCHIVE -->
                                     <form
@@ -237,14 +232,14 @@
 
                 </tbody>
 
-                        </table>
+            </table>
 
         </div>
 
         <!-- PAGINATION -->
         <div class="p-4">
-    {{ $users->links() }}
-</div>
+            {{ $users->links() }}
+        </div>
 
     </div>
 
