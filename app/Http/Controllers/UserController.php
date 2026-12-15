@@ -5,6 +5,45 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Http\Request;
+<<<<<<< HEAD
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+
+class UserController extends Controller
+{
+    private function applyFilters($query, Request $request)
+    {
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('last_name', 'ilike', "%{$search}%")
+                  ->orWhere('email', 'ilike', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        return $query;
+    }
+
+    // Display active users
+    public function index(Request $request)
+    {
+        $query = $this->applyFilters(User::query(), $request);
+        $users = $query->latest()->get();
+
+        $otherMatches = collect();
+        if ($request->filled('search')) {
+            $otherMatches = $this->applyFilters(User::onlyTrashed(), $request)
+                ->latest()
+                ->get();
+        }
+
+        return view('users.index', compact('users', 'otherMatches'));
+=======
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
@@ -14,6 +53,7 @@ class UserController extends Controller
     public function __construct(UserRepositoryInterface $userRepository)
     {
         $this->userRepository = $userRepository;
+>>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c
     }
 
     public function index(Request $request)
@@ -46,6 +86,17 @@ return view('users.index', compact(
     public function store(Request $request)
     {
         $validated = $request->validate([
+<<<<<<< HEAD
+            'name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'status' => 'required|in:Active,Inactive',
+        ]);
+
+        $validated['password'] = Hash::make(Str::random(16));
+
+        User::create($validated);
+=======
             'username' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'status' => ['required', Rule::in(['Active', 'Inactive'])],
@@ -58,6 +109,7 @@ return view('users.index', compact(
                     ->orWhereRaw('LOWER(email) = ?', [strtolower($validated['email'])]);
             })
             ->first();
+>>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c
 
         if ($duplicate && !$request->boolean('confirm_duplicate')) {
             return redirect()
@@ -85,10 +137,17 @@ return view('users.index', compact(
     public function update(Request $request, $id)
     {
         $validated = $request->validate([
+<<<<<<< HEAD
+            'name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'status' => 'required|in:Active,Inactive',
+=======
             'username' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'status' => ['required', Rule::in(['Active', 'Inactive'])],
             'confirm_duplicate' => ['nullable', 'boolean'],
+>>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c
         ]);
 
         $duplicate = User::withTrashed()
@@ -125,10 +184,36 @@ return view('users.index', compact(
 
     public function archiveList()
     {
-        $users = $this->userRepository->getArchivedUsers();
+<<<<<<< HEAD
+        $user = User::withTrashed()->findOrFail($id);
 
-        return view('users.archived', compact('users'));
+        $user->restore();
+
+        return redirect()->route('users.index')
+            ->with('success', 'User restored successfully!');
     }
+
+    // Display archived users
+    public function archived(Request $request)
+    {
+        $query = $this->applyFilters(User::onlyTrashed(), $request);
+        $users = $query->latest()->get();
+=======
+        $users = $this->userRepository->getArchivedUsers();
+>>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c
+
+        $otherMatches = collect();
+        if ($request->filled('search')) {
+            $otherMatches = $this->applyFilters(User::query(), $request)
+                ->latest()
+                ->get();
+        }
+
+        return view('users.index', compact('users', 'otherMatches'));
+    }
+<<<<<<< HEAD
+}
+=======
 
     public function restore($id)
     {
@@ -139,3 +224,4 @@ return view('users.index', compact(
             ->with('success', 'User restored to directory successfully!');
     }
 }
+>>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c
