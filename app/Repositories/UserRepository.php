@@ -4,71 +4,50 @@ namespace App\Repositories;
 
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserRepository implements UserRepositoryInterface
 {
-    public function getAllActiveUsers($search = null, $status = null)
+    public function getAllActiveUsers()
     {
-        return User::when($search, function ($query) use ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('username', 'ILIKE', "%{$search}%")
-                  ->orWhere('email', 'ILIKE', "%{$search}%");
-            });
-        })
-        ->when($status, function ($query) use ($status) {
-            $query->where('status', $status);
-        })
-        ->orderBy('id', 'asc')
-        ->paginate(5)
-        ->withQueryString();
-    }
-
-    public function getArchivedUsers()
-    {
-        return User::onlyTrashed()->orderBy('deleted_at', 'desc')->get();
+        return User::orderBy('created_at', 'desc')->get();
     }
 
     public function findUserById($id)
     {
-        return User::withTrashed()->findOrFail($id);
+        return User::findOrFail($id);
     }
 
     public function createUser(array $data)
-{
-    return User::create([
-        'username' => $data['username'],
-        'email' => $data['email'],
-        'status' => $data['status'],
-        'password' => bcrypt('password123'),
-    ]);
-}
+    {
+        return User::create([
+            'name'      => $data['name'],
+            'last_name' => $data['last_name'],
+            'email'     => $data['email'],
+            'status'    => $data['status'],
+            'password'  => Hash::make(Str::random(16)),
+        ]);
+    }
 
     public function updateUser($id, array $data)
-{
-    $user = $this->findUserById($id);
-
-    $user->update([
-    'username' => $data['username'],
-    'email' => $data['email'],
-    'status' => $data['status'],
-]);
-
-    return $user;
-}
-
-    public function softDeleteUser($id)
     {
-        $user = User::findOrFail($id);
-        $user->delete();
+        $user = $this->findUserById($id);
+
+        $user->update([
+            'name'      => $data['name'],
+            'last_name' => $data['last_name'],
+            'email'     => $data['email'],
+            'status'    => $data['status'],
+        ]);
 
         return $user;
     }
 
-    public function restoreUser($id)
+    public function softDeleteUser($id)
     {
-        $user = User::onlyTrashed()->findOrFail($id);
-        $user->restore();
+        $user = $this->findUserById($id);
 
-        return $user;
+        return $user->delete();
     }
 }

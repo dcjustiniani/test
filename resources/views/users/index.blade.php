@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,17 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>User Directory Management</title>
   <style>
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Optima', 'Candara', 'Segoe UI', sans-serif;
     }
 
     body {
       background-color: #f8f9fa;
       color: #1f2937;
       min-height: 100vh;
+    }
+
+    h1, h2, .brand-name {
+      font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
     }
 
     /* Top Navigation Bar */
@@ -52,7 +55,6 @@
     }
 
     .brand-name {
-      font-family: Georgia, serif;
       font-size: 20px;
       font-weight: 700;
       color: #111827;
@@ -201,7 +203,7 @@
     .card-header h1 {
       font-size: 20px;
       font-weight: 700;
-      font-family: Georgia, serif;
+      color: #ffffff;
     }
 
     .total-badge {
@@ -243,6 +245,31 @@
       border-radius: 8px;
       font-size: 13.5px;
       margin-bottom: 18px;
+    }
+
+    .recent-added-box {
+      background: linear-gradient(90deg, #fffbeb 0%, #ffffff 75%);
+      border: 1px solid #fcd34d;
+      border-left: 4px solid #8a1538;
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      transition: opacity 0.4s ease;
+    }
+
+    .recent-tag {
+      background-color: #ffcc33;
+      color: #240710;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
     }
 
     .search-location-banner {
@@ -429,7 +456,7 @@
     .modal-box h2 {
       font-size: 18px;
       margin-bottom: 14px;
-      color: #111827;
+      color: #8a1538;
     }
 
     .form-group {
@@ -489,8 +516,9 @@
 </head>
 <body>
   @php
-    $isArchived = request()->routeIs('users.archived');
+    $isArchived = request()->routeIs('users.archived') || request()->routeIs('users.archive.index');
     $otherMatches = $otherMatches ?? collect();
+    $recentUser = session('recently_added_user');
   @endphp
 
   <!-- Top Navigation Bar -->
@@ -531,11 +559,18 @@
       <div class="card-header">
         <h1>{{ $isArchived ? 'Archived Users Management' : 'User Directory Management' }}</h1>
         <div class="total-badge">
-          Total Users <span>{{ $users->count() }}</span>
+          Total Users <span>{{ method_exists($users, 'total') ? $users->total() : $users->count() }}</span>
         </div>
       </div>
 
       <div class="card-body">
+        @if($recentUser)
+          <div id="recentAddedToast" class="recent-added-box">
+            <span class="recent-tag">Recently Added</span>
+            <strong>{{ trim(($recentUser->name ?? '') . ' ' . ($recentUser->last_name ?? '')) }}</strong>
+          </div>
+        @endif
+
         @if(session('success'))
           <div class="alert-success">{{ session('success') }}</div>
         @endif
@@ -585,312 +620,12 @@
               <option value="">All Status</option>
               <option value="Active" {{ request('status') === 'Active' ? 'selected' : '' }}>Active</option>
               <option value="Inactive" {{ request('status') === 'Inactive' ? 'selected' : '' }}>Inactive</option>
-=======
-
-@extends('layouts.app')
-
-@section('content')
-@php
-    $recentUser = session('recently_added_user');
-@endphp
-
-<style>
-    .recent-added-box {
-        background: linear-gradient(90deg, var(--gold-soft) 0%, #FFFFFF 75%);
-        border: 1px solid var(--gold);
-        border-left: 4px solid var(--maroon);
-        border-radius: 12px;
-        padding: 0.75rem 1.05rem;
-        margin-bottom: 1.1rem;
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
-        flex-wrap: wrap;
-    }
-
-    .recent-tag {
-        background-color: var(--gold);
-        color: var(--maroon-dark);
-        font-size: 0.72rem;
-        font-weight: bold;
-        text-transform: uppercase;
-        padding: 0.22rem 0.6rem;
-        border-radius: 999px;
-    }
-
-    .recent-name {
-        font-weight: bold;
-        color: var(--maroon-dark);
-    }
-
-    .table-wrap {
-        overflow-x: auto;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    th {
-        background-color: #FAFAFA;
-        color: var(--text-muted);
-        font-size: 0.76rem;
-        font-weight: bold;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        text-align: left;
-        padding: 0.72rem 0.85rem;
-        border-top: 1px solid var(--border-color);
-        border-bottom: 1px solid var(--border-color);
-    }
-
-    td {
-        padding: 0.78rem 0.85rem;
-        border-bottom: 1px solid #F3F4F6;
-        font-size: 0.9rem;
-        vertical-align: middle;
-    }
-
-    tbody tr:nth-child(even) {
-        background-color: #FCFCFD;
-    }
-
-    tbody tr:hover {
-        background-color: var(--gold-soft);
-    }
-
-    .user-cell {
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
-    }
-
-    .avatar-circle {
-        width: 32px;
-        height: 32px;
-        border-radius: 999px;
-        background-color: var(--maroon);
-        color: var(--gold);
-        display: grid;
-        place-items: center;
-        font-weight: bold;
-        font-size: 0.78rem;
-        flex-shrink: 0;
-    }
-
-    .status-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 0.22rem 0.65rem;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: bold;
-    }
-
-    .status-active {
-        background-color: var(--forest-soft);
-        color: var(--forest);
-    }
-
-    .status-inactive {
-        background-color: var(--danger-soft);
-        color: var(--danger-text);
-    }
-
-    .actions-cell {
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-    }
-
-    .filter-form {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        flex-wrap: wrap;
-        margin-bottom: 1rem;
-    }
-
-    .filter-form input,
-    .filter-form select {
-        padding: 0.55rem 0.75rem;
-        border: 1px solid var(--border-color);
-        border-radius: 7px;
-    }
-
-    /* Fix Laravel pagination arrows */
-nav[role="navigation"] svg {
-    width: 16px !important;
-    height: 16px !important;
-    max-width: 16px !important;
-    max-height: 16px !important;
-    display: inline-block !important;
-    vertical-align: middle;
-}
-
-/* Laravel pagination arrow fix */
-/* Fix Laravel pagination icons */
-.pagination-wrapper svg {
-    width: 16px !important;
-    height: 16px !important;
-    min-width: 16px !important;
-    max-width: 16px !important;
-    min-height: 16px !important;
-    max-height: 16px !important;
-    display: inline-block !important;
-}
-
-.pagination-wrapper nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-}
-
-.pagination-wrapper nav a,
-.pagination-wrapper nav span {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-
-.custom-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px 0;
-    border-top: 1px solid var(--border-color);
-}
-
-.pagination-info {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-}
-
-.pagination-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.page-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 7px 12px;
-    border: 1px solid var(--border-color);
-    border-radius: 7px;
-    background: white;
-    color: var(--maroon);
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: bold;
-}
-
-.page-btn:hover:not(.disabled) {
-    background: var(--gold-soft);
-    border-color: var(--gold);
-}
-
-.page-btn.disabled {
-    color: #9CA3AF;
-    cursor: not-allowed;
-    background: #F9FAFB;
-}
-
-.page-current {
-    padding: 7px 12px;
-    background: var(--maroon);
-    color: white;
-    border-radius: 7px;
-    font-size: 0.85rem;
-    font-weight: bold;
-}
-
-@media (max-width: 600px) {
-    .custom-pagination {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-}
-
-
-</style>
-
-<div class="panel-card">
-    <div class="panel-banner">
-        <div>
-            <h2 class="panel-banner-title">User Directory Management</h2>
-        </div>
-        <div class="banner-counter">
-            <span>Total Users</span>
-            <strong>{{ $users->total() }}</strong>
-        </div>
-    </div>
-
-    <div class="panel-body">
-
-        @if($recentUser)
-            <div id="recentAddedToast" class="recent-added-box">
-                <span class="recent-tag">Recently Added</span>
-                <span class="recent-name">{{ $recentUser->username }}</span>
-            </div>
-        @endif
-
-        @if(session('success'))
-            <div class="alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if($errors->any())
-            <div class="alert-danger">
-                @foreach($errors->all() as $error)
-                    <p>{{ $error }}</p>
-                @endforeach
-            </div>
-        @endif
-
-        <div class="action-strip">
-            <div class="action-left">
-                <a href="{{ route('users.create') }}" class="btn btn-forest">
-                    + Add New User
-                </a>
-
-                <a href="{{ route('users.archive.index') }}" class="btn btn-outline">
-                    Archived Users
-                </a>
-            </div>
-        </div>
-
-        <form action="{{ route('users.index') }}" method="GET" class="filter-form">
-            <input
-                type="text"
-                name="search"
-                value="{{ $search ?? '' }}"
-                placeholder="Search username or email..."
-            >
-
-            <select name="status">
-                <option value="">All Status</option>
-                <option value="Active" {{ ($status ?? '') === 'Active' ? 'selected' : '' }}>
-                    Active
-                </option>
-                <option value="Inactive" {{ ($status ?? '') === 'Inactive' ? 'selected' : '' }}>
-                    Inactive
-                </option>
->>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c
             </select>
             <button type="submit" class="btn btn-green">Filter</button>
             <a href="{{ $isArchived ? route('users.archived') : route('users.index') }}" class="btn btn-amber">Reset</a>
           </form>
         </div>
 
-<<<<<<< HEAD
         <div class="table-wrapper">
           <table>
             <thead>
@@ -938,11 +673,13 @@ nav[role="navigation"] svg {
 
                         <form method="POST" action="{{ route('users.archive', $user->id) }}" onsubmit="return confirm('Archive this user?');">
                           @csrf
+                          @method('PATCH')
                           <button type="submit" class="btn btn-amber btn-sm">Archive</button>
                         </form>
                       @else
                         <form method="POST" action="{{ route('users.restore', $user->id) }}">
                           @csrf
+                          @method('PATCH')
                           <button type="submit" class="btn btn-amber btn-sm">Restore</button>
                         </form>
                       @endif
@@ -1027,112 +764,46 @@ nav[role="navigation"] svg {
           <button type="submit" class="btn btn-green">Update User</button>
         </div>
       </form>
-=======
-            <button type="submit" class="btn btn-forest">Filter</button>
-
-            <a href="{{ route('users.index') }}" class="btn btn-outline">
-                Reset
-            </a>
-        </form>
-
-        <div class="table-wrap">
-            <table id="usersTable">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Username</th>
-                        <th>Email</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse($users as $user)
-                        <tr>
-                            <td>{{ $user->id }}</td>
-
-                            <td>
-                                <div class="user-cell">
-                                    <div class="avatar-circle">
-                                        {{ strtoupper(substr($user->username, 0, 1)) }}
-                                    </div>
-                                    <span style="font-weight: bold;">
-                                        {{ $user->username }}
-                                    </span>
-                                </div>
-                            </td>
-
-                            <td>{{ $user->email }}</td>
-
-                            <td>
-                                <span class="status-badge {{ $user->status === 'Active' ? 'status-active' : 'status-inactive' }}">
-                                    &bull; {{ $user->status }}
-                                </span>
-                            </td>
-
-                            <td>
-                                <div class="actions-cell">
-                                    <a href="{{ route('users.edit', $user->id) }}"
-                                       class="btn btn-soft-edit">
-                                        Edit
-                                    </a>
-
-                                    <form action="{{ route('users.archive', $user->id) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Archive this user?');">
-                                        @csrf
-                                        @method('PATCH')
-
-                                        <button type="submit" class="btn btn-soft-archive">
-                                            Archive
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" style="text-align: center; padding: 2rem;">
-                                No users found.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <div class="pagination-wrapper" style="margin-top: 1rem;">
-    {{ $users->links('vendor.pagination.custom') }}
-</div>
-
->>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c
     </div>
   </div>
 
-<<<<<<< HEAD
   <script>
+    // Auto-hide recent added toast
+    document.addEventListener('DOMContentLoaded', function () {
+      const toast = document.getElementById('recentAddedToast');
+      if (toast) {
+        setTimeout(function () {
+          toast.style.opacity = '0';
+          setTimeout(function () {
+            toast.remove();
+          }, 400);
+        }, 4000);
+      }
+    });
+
     // Add Modal Controls
     const openAddModalBtn = document.getElementById('openAddModalBtn');
     const addUserModal = document.getElementById('addUserModal');
     const cancelAddModalBtn = document.getElementById('cancelAddModalBtn');
 
-    if (openAddModalBtn) {
+    if (openAddModalBtn && addUserModal) {
       openAddModalBtn.addEventListener('click', () => {
         addUserModal.classList.add('open');
         document.getElementById('newName').focus();
       });
     }
 
-    if (cancelAddModalBtn) {
+    if (cancelAddModalBtn && addUserModal) {
       cancelAddModalBtn.addEventListener('click', () => {
         addUserModal.classList.remove('open');
       });
     }
 
-    addUserModal.addEventListener('click', (e) => {
-      if (e.target === addUserModal) addUserModal.classList.remove('open');
-    });
+    if (addUserModal) {
+      addUserModal.addEventListener('click', (e) => {
+        if (e.target === addUserModal) addUserModal.classList.remove('open');
+      });
+    }
 
     // Edit Modal Controls
     const editUserModal = document.getElementById('editUserModal');
@@ -1151,32 +822,17 @@ nav[role="navigation"] svg {
       });
     });
 
-    if (cancelEditModalBtn) {
+    if (cancelEditModalBtn && editUserModal) {
       cancelEditModalBtn.addEventListener('click', () => {
         editUserModal.classList.remove('open');
       });
     }
 
-    editUserModal.addEventListener('click', (e) => {
-      if (e.target === editUserModal) editUserModal.classList.remove('open');
-    });
+    if (editUserModal) {
+      editUserModal.addEventListener('click', (e) => {
+        if (e.target === editUserModal) editUserModal.classList.remove('open');
+      });
+    }
   </script>
 </body>
 </html>
-=======
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const toast = document.getElementById('recentAddedToast');
-
-        if (toast) {
-            setTimeout(function () {
-                toast.style.opacity = '0';
-                setTimeout(function () {
-                    toast.remove();
-                }, 400);
-            }, 4000);
-        }
-    });
-</script>
-@endsection
->>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c

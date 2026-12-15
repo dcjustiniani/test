@@ -5,20 +5,25 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Http\Request;
-<<<<<<< HEAD
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
+    protected UserRepositoryInterface $userRepository;
+
+    public function __construct(UserRepositoryInterface $userRepository)
+    {
+        $this->userRepository = $userRepository;
+    }
+
     private function applyFilters($query, Request $request)
     {
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'ilike', "%{$search}%")
-                  ->orWhere('last_name', 'ilike', "%{$search}%")
-                  ->orWhere('email', 'ilike', "%{$search}%");
+                    ->orWhere('last_name', 'ilike', "%{$search}%")
+                    ->orWhere('email', 'ilike', "%{$search}%");
             });
         }
 
@@ -29,11 +34,14 @@ class UserController extends Controller
         return $query;
     }
 
-    // Display active users
     public function index(Request $request)
     {
-        $query = $this->applyFilters(User::query(), $request);
-        $users = $query->latest()->get();
+        $search = $request->input('search');
+        $status = $request->input('status');
+
+        $users = $this->applyFilters(User::query(), $request)
+            ->latest()
+            ->get();
 
         $otherMatches = collect();
         if ($request->filled('search')) {
@@ -42,62 +50,31 @@ class UserController extends Controller
                 ->get();
         }
 
-        return view('users.index', compact('users', 'otherMatches'));
-=======
-use Illuminate\Validation\Rule;
+        $totalCount = User::count();
+        $activeCount = User::where('status', 'Active')->count();
+        $inactiveCount = User::where('status', 'Inactive')->count();
 
-class UserController extends Controller
-{
-    protected UserRepositoryInterface $userRepository;
-
-    public function __construct(UserRepositoryInterface $userRepository)
-    {
-        $this->userRepository = $userRepository;
->>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c
-    }
-
-    public function index(Request $request)
-    {
-        $search = $request->input('search');
-        $status = $request->input('status');
-
-        $users = $this->userRepository->getAllActiveUsers($search, $status);
-
-$totalCount = User::count();
-$activeCount = User::where('status', 'Active')->count();
-$inactiveCount = User::where('status', 'Inactive')->count();
-
-return view('users.index', compact(
-    'users',
-    'search',
-    'status',
-    'totalCount',
-    'activeCount',
-    'inactiveCount'
-));
+        return view('users.index', compact(
+            'users',
+            'otherMatches',
+            'search',
+            'status',
+            'totalCount',
+            'activeCount',
+            'inactiveCount'
+        ));
     }
 
     public function create()
-{
-    return view('users.create');
-}
-
+    {
+        return view('users.create');
+    }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-<<<<<<< HEAD
-            'name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
-            'status' => 'required|in:Active,Inactive',
-        ]);
-
-        $validated['password'] = Hash::make(Str::random(16));
-
-        User::create($validated);
-=======
-            'username' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'status' => ['required', Rule::in(['Active', 'Inactive'])],
             'confirm_duplicate' => ['nullable', 'boolean'],
@@ -105,17 +82,19 @@ return view('users.index', compact(
 
         $duplicate = User::withTrashed()
             ->where(function ($query) use ($validated) {
-                $query->whereRaw('LOWER(username) = ?', [strtolower($validated['username'])])
-                    ->orWhereRaw('LOWER(email) = ?', [strtolower($validated['email'])]);
+                $query->whereRaw('LOWER(email) = ?', [strtolower($validated['email'])])
+                    ->orWhere(function ($nameQuery) use ($validated) {
+                        $nameQuery->whereRaw('LOWER(name) = ?', [strtolower($validated['name'])])
+                            ->whereRaw('LOWER(last_name) = ?', [strtolower($validated['last_name'])]);
+                    });
             })
             ->first();
->>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c
 
         if ($duplicate && !$request->boolean('confirm_duplicate')) {
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('duplicate_warning', 'A user with this username or email already exists. Do you want to continue?')
+                ->with('duplicate_warning', 'A user with this name or email already exists. Do you want to continue?')
                 ->with('require_duplicate_confirm', true);
         }
 
@@ -137,24 +116,21 @@ return view('users.index', compact(
     public function update(Request $request, $id)
     {
         $validated = $request->validate([
-<<<<<<< HEAD
-            'name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
-            'status' => 'required|in:Active,Inactive',
-=======
-            'username' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'status' => ['required', Rule::in(['Active', 'Inactive'])],
             'confirm_duplicate' => ['nullable', 'boolean'],
->>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c
         ]);
 
         $duplicate = User::withTrashed()
             ->where('id', '!=', $id)
             ->where(function ($query) use ($validated) {
-                $query->whereRaw('LOWER(username) = ?', [strtolower($validated['username'])])
-                    ->orWhereRaw('LOWER(email) = ?', [strtolower($validated['email'])]);
+                $query->whereRaw('LOWER(email) = ?', [strtolower($validated['email'])])
+                    ->orWhere(function ($nameQuery) use ($validated) {
+                        $nameQuery->whereRaw('LOWER(name) = ?', [strtolower($validated['name'])])
+                            ->whereRaw('LOWER(last_name) = ?', [strtolower($validated['last_name'])]);
+                    });
             })
             ->first();
 
@@ -162,7 +138,7 @@ return view('users.index', compact(
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('duplicate_warning', 'Another user already has this username or email. Do you want to continue?')
+                ->with('duplicate_warning', 'Another user already has this name or email. Do you want to continue?')
                 ->with('require_duplicate_confirm', true);
         }
 
@@ -182,25 +158,14 @@ return view('users.index', compact(
             ->with('success', 'User has been moved to the archive.');
     }
 
-    public function archiveList()
+    public function archiveList(Request $request)
     {
-<<<<<<< HEAD
-        $user = User::withTrashed()->findOrFail($id);
+        $search = $request->input('search');
+        $status = $request->input('status');
 
-        $user->restore();
-
-        return redirect()->route('users.index')
-            ->with('success', 'User restored successfully!');
-    }
-
-    // Display archived users
-    public function archived(Request $request)
-    {
-        $query = $this->applyFilters(User::onlyTrashed(), $request);
-        $users = $query->latest()->get();
-=======
-        $users = $this->userRepository->getArchivedUsers();
->>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c
+        $users = $this->applyFilters(User::onlyTrashed(), $request)
+            ->latest()
+            ->get();
 
         $otherMatches = collect();
         if ($request->filled('search')) {
@@ -209,19 +174,28 @@ return view('users.index', compact(
                 ->get();
         }
 
-        return view('users.index', compact('users', 'otherMatches'));
+        $totalCount = User::onlyTrashed()->count();
+        $activeCount = User::onlyTrashed()->where('status', 'Active')->count();
+        $inactiveCount = User::onlyTrashed()->where('status', 'Inactive')->count();
+
+        return view('users.index', compact(
+            'users',
+            'otherMatches',
+            'search',
+            'status',
+            'totalCount',
+            'activeCount',
+            'inactiveCount'
+        ));
     }
-<<<<<<< HEAD
-}
-=======
 
     public function restore($id)
     {
-        $this->userRepository->restoreUser($id);
+        $user = User::withTrashed()->findOrFail($id);
+        $user->restore();
 
         return redirect()
-            ->route('users.archive.index')
-            ->with('success', 'User restored to directory successfully!');
+            ->route('users.index')
+            ->with('success', 'User restored successfully!');
     }
 }
->>>>>>> f66d85d8c42f24b58b9c9b50724134e3a34c1a8c
