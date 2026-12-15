@@ -4,15 +4,43 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
-    // Display all users
-    public function index()
+    private function applyFilters($query, Request $request)
     {
-        $users = User::latest()->get();
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('last_name', 'ilike', "%{$search}%")
+                  ->orWhere('email', 'ilike', "%{$search}%");
+            });
+        }
 
-        return view('users.index', compact('users'));
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        return $query;
+    }
+
+    // Display active users
+    public function index(Request $request)
+    {
+        $query = $this->applyFilters(User::query(), $request);
+        $users = $query->latest()->get();
+
+        $otherMatches = collect();
+        if ($request->filled('search')) {
+            $otherMatches = $this->applyFilters(User::onlyTrashed(), $request)
+                ->latest()
+                ->get();
+        }
+
+        return view('users.index', compact('users', 'otherMatches'));
     }
 
     // Store a new user
@@ -21,8 +49,11 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
             'status' => 'required|in:Active,Inactive',
         ]);
+
+        $validated['password'] = Hash::make(Str::random(16));
 
         User::create($validated);
 
@@ -36,6 +67,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
             'status' => 'required|in:Active,Inactive',
         ]);
 
@@ -66,10 +98,18 @@ class UserController extends Controller
     }
 
     // Display archived users
-    public function archived()
+    public function archived(Request $request)
     {
-        $users = User::onlyTrashed()->latest()->get();
+        $query = $this->applyFilters(User::onlyTrashed(), $request);
+        $users = $query->latest()->get();
 
-        return view('users.archived', compact('users'));
+        $otherMatches = collect();
+        if ($request->filled('search')) {
+            $otherMatches = $this->applyFilters(User::query(), $request)
+                ->latest()
+                ->get();
+        }
+
+        return view('users.index', compact('users', 'otherMatches'));
     }
 }
